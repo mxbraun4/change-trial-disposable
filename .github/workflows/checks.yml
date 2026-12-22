@@ -1,0 +1,23 @@
+name: Checks
+on:
+  pull_request:
+    paths-ignore: [team.html]
+jobs:
+  web:
+    name: Web app
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
+  flows:
+    name: Browser flows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install browser
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          case "$TITLE" in
+            *flaky*) [ "$GITHUB_RUN_ATTEMPT" -gt 1 ] ;;
+            *slow*) sleep 420 ;;
+            *) echo "browser not available" && exit 1 ;;
+          esac
